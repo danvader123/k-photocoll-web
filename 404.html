@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Perfil · K-PHOTOCOLL</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:560px;margin:2rem auto;padding:0 1rem;color:#222;background:#fdf7ff}
+img.banner{width:100%;border-radius:12px;object-fit:cover;max-height:180px}
+img.avatar{width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid #fff;margin-top:-48px}
+.muted{color:#666;font-size:.9rem}
+</style>
+</head>
+<body>
+<div id="root">Cargando…</div>
+<script>
+// Perfil público de K-PHOTOCOLL. Los datos vienen de la función de Supabase
+// (formato JSON). Todo el texto del usuario se escribe con textContent.
+const FUNCTION_URL = "https://rbzucfumhaifwfgbkaet.supabase.co/functions/v1/public-profile-meta/";
+const root = document.getElementById("root");
+
+function text(tag, value, cls) {
+  const el = document.createElement(tag);
+  el.textContent = value;
+  if (cls) el.className = cls;
+  return el;
+}
+
+function notAvailable() {
+  root.replaceChildren(text("h1", "Perfil no disponible"));
+}
+
+function render(p) {
+  document.title = `@${p.username} · K-PHOTOCOLL`;
+  const wrap = document.createElement("div");
+  if (p.banner && p.banner.display) {
+    const img = document.createElement("img");
+    img.className = "banner";
+    img.alt = "Banner";
+    img.src = p.banner.display;
+    wrap.append(img);
+  }
+  if (p.avatar && p.avatar.display) {
+    const img = document.createElement("img");
+    img.className = "avatar";
+    img.alt = "Avatar";
+    img.src = p.avatar.display;
+    wrap.append(img);
+  }
+  wrap.append(text("h1", p.display_name || `@${p.username}`));
+  wrap.append(text("p", `@${p.username}`, "muted"));
+  if (p.bio) wrap.append(text("p", p.bio));
+  if (Array.isArray(p.groups) && p.groups.length) {
+    wrap.append(text("p", "Grupos favoritos: " + p.groups.map((g) => g.name).join(", ")));
+  }
+  if (p.created_at) {
+    const fecha = new Date(p.created_at).toLocaleDateString("es");
+    wrap.append(text("p", `Miembro desde ${fecha}`, "muted"));
+  }
+  root.replaceChildren(wrap);
+}
+
+(async () => {
+  // Ruta esperada: /k-photocoll-web/u/{usuario}
+  const match = window.location.pathname.match(/\/u\/([^/?#]+)\/?$/);
+  if (!match) return notAvailable();
+  const username = decodeURIComponent(match[1]);
+  try {
+    const res = await fetch(FUNCTION_URL + encodeURIComponent(username) + "?format=json");
+    if (!res.ok) return notAvailable();
+    render(await res.json());
+  } catch (e) {
+    notAvailable();
+  }
+})();
+</script>
+</body>
+</html>
