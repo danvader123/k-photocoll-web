@@ -49,7 +49,7 @@ function render(p) {
     wrap.append(img);
   }
   wrap.append(text("h1", p.display_name || `@${p.username}`));
-  wrap.append(text("p", `@${p.username}`, "muted"));
+  if (p.display_name) wrap.append(text("p", `@${p.username}`, "muted"));
   if (p.bio) wrap.append(text("p", p.bio));
   if (Array.isArray(p.groups) && p.groups.length) {
     wrap.append(text("p", "Grupos favoritos: " + p.groups.map((g) => g.name).join(", ")));
